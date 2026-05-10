@@ -1,0 +1,51 @@
+name: "Port Scan Detected"
+type: cardinality
+
+index: soc-logs-linux_auth-*
+
+cardinality_field: src_port
+max_cardinality: 15
+
+timeframe:
+  minutes: 1
+
+query_key: src_ip
+
+filter:
+  - exists:
+      field: src_ip
+
+include:
+  - src_ip
+  - hostname
+  - "@timestamp"
+
+alert:
+  - debug
+
+realert:
+  minutes: 15
+
+alert_subject: "[SOC ALERT] Port Scan from {0}"
+alert_subject_args:
+  - src_ip
+
+alert_text: |
+  PORT SCAN DETECTED
+
+  Source IP: {0}
+  Host     : {1}
+  Time     : {2}
+
+  MITRE ATT&CK: T1046 - Network Service Discovery
+  Severity : MEDIUM
+
+  Action: sudo ufw deny from {0}
+
+alert_text_args:
+  - src_ip
+  - hostname
+  - "@timestamp"
+
+timestamp_field: "@timestamp"
+timestamp_type: iso

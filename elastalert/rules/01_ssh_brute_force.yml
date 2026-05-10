@@ -1,0 +1,52 @@
+name: "SSH Brute Force Detected"
+type: frequency
+
+index: soc-logs-linux_auth-*
+
+num_events: 5
+timeframe:
+  minutes: 2
+
+filter:
+  - term:
+      event_type.keyword: "authentication_failure"
+
+query_key: src_ip
+
+include:
+  - src_ip
+  - target_user
+  - hostname
+  - "@timestamp"
+
+alert:
+  - debug
+
+realert:
+  minutes: 10
+
+alert_subject: "[SOC ALERT] SSH Brute Force from {0}"
+alert_subject_args:
+  - src_ip
+
+alert_text: |
+  SSH BRUTE FORCE ATTACK DETECTED
+
+  Source IP  : {0}
+  Target User: {1}
+  Host       : {2}
+  Time       : {3}
+
+  MITRE ATT&CK: T1110 - Brute Force
+  Severity   : HIGH
+
+  Action: sudo ufw deny from {0}
+
+alert_text_args:
+  - src_ip
+  - target_user
+  - hostname
+  - "@timestamp"
+
+timestamp_field: "@timestamp"
+timestamp_type: iso

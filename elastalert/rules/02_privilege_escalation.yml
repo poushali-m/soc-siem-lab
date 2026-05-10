@@ -1,0 +1,44 @@
+name: "Suspicious Privilege Escalation"
+type: any
+
+index: soc-logs-linux_auth-*
+
+filter:
+  - term:
+      event_type.keyword: "privilege_escalation"
+
+include:
+  - sudo_user
+  - sudo_command
+  - hostname
+  - "@timestamp"
+
+alert:
+  - debug
+
+realert:
+  minutes: 5
+
+alert_subject: "[SOC ALERT] Privilege Escalation by {0}"
+alert_subject_args:
+  - sudo_user
+
+alert_text: |
+  PRIVILEGE ESCALATION DETECTED
+
+  User     : {0}
+  Command  : {1}
+  Host     : {2}
+  Time     : {3}
+
+  MITRE ATT&CK: T1548 - Abuse Elevation Control
+  Severity : HIGH
+
+alert_text_args:
+  - sudo_user
+  - sudo_command
+  - hostname
+  - "@timestamp"
+
+timestamp_field: "@timestamp"
+timestamp_type: iso
